@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171329">
+<title>有馬記念 馬券ガチャ</title>
+<style>
+:root{color-scheme:dark;--bg:#11101b;--panel:#211d31;--panel2:#2b2540;--gold:#f5c96a;--pink:#ff7d9b;--muted:#b9b2c9;--line:#403752}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#342342 0,#171329 48%,#100f18 100%);color:#fff;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh}
+main{width:min(100% - 28px,560px);margin:0 auto;padding:28px 0 48px}
+.hero{text-align:center;padding:18px 8px 22px}.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:800}.hero h1{font-size:clamp(29px,8vw,43px);line-height:1.15;margin:10px 0 8px;letter-spacing:.03em}.hero p{color:var(--muted);font-size:14px;margin:0}
+.horses{display:flex;justify-content:center;gap:7px;margin:20px 0 0;font-size:23px}
+.card{background:linear-gradient(145deg,rgba(43,37,64,.96),rgba(29,25,44,.98));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0004;margin:14px 0}
+.budget{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--gold);font-weight:900}.budget strong{font-size:44px;letter-spacing:-.04em}.budget span{font-size:15px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}.rule{background:#ffffff0a;border:1px solid #ffffff12;border-radius:12px;padding:11px;font-size:12px;color:var(--muted)}.rule b{display:block;color:#fff;font-size:14px;margin-bottom:3px}
+button{font:inherit;cursor:pointer;border:0}.spin{width:100%;padding:17px 14px;border-radius:15px;background:linear-gradient(100deg,#f7d77e,#e9a84f);color:#261a20;font-size:18px;font-weight:900;box-shadow:0 7px 0 #a76b35,0 12px 25px #0004;transition:transform .12s,filter .12s}.spin:active{transform:translateY(4px);box-shadow:0 3px 0 #a76b35}.subnote{text-align:center;color:var(--muted);font-size:11px;line-height:1.7;margin:14px 3px 0}
+.result{display:none}.result.show{display:block;animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-head{text-align:center;margin-bottom:15px}.pill{display:inline-block;background:#4c3c25;color:#ffe3a0;border:1px solid #98733c;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800}.result-head h2{font-size:25px;margin:10px 0 3px}.total{font-size:30px;font-weight:900;color:var(--gold)}
+.ticket-group{border:1px solid var(--line);border-radius:15px;padding:14px;margin:11px 0;background:#ffffff05}.group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.type{font-weight:900;font-size:17px}.count{font-size:11px;color:var(--gold);background:#f5c96a18;padding:5px 9px;border-radius:99px}.ticket{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-top:1px solid #ffffff10;font-variant-numeric:tabular-nums}.ticket:first-of-type{border-top:0}.combo{font-size:16px;font-weight:800;letter-spacing:.04em}.horse-names{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}.yen{font-size:13px;color:#e5dced;white-space:nowrap}
+.summary{display:flex;justify-content:space-between;padding:8px 2px;color:var(--muted);font-size:14px}.summary strong{color:#fff}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.action{padding:13px 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:#fff;font-weight:800}.action.primary{background:#49334b;border-color:#80516a}
+.footer{text-align:center;color:#8e879e;font-size:11px;line-height:1.8;padding:12px 10px}
+@media(max-width:380px){.card{padding:16px}.rules{gap:7px}.rule{padding:9px}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">ARIMA KINEN · RANDOM BET GACHA</div>
+    <h1>有馬記念<br>馬券ガチャ 🎰</h1>
+    <p>予想なし。知識なし。運だけで1,000円！</p>
+    <div class="horses" aria-hidden="true">🐎 ✨ 🏇 ✨ 🐎</div>
+  </header>
+  <section class="card">
+    <div class="budget"><strong>1,000</strong><span>円</span></div>
+    <div class="rules">
+      <div class="rule"><b>🎲 券種もランダム</b>単勝・ワイド・馬連・馬単・3連複・3連単</div>
+      <div class="rule"><b>🐴 馬番もランダム</b>全16頭から機械的に抽選</div>
+      <div class="rule"><b>💴 予算ぴったり</b>100円×10点分で構成</div>
+      <div class="rule"><b>🔁 何度でもOK</b>結果はその場で表示・共有</div>
+    </div>
+    <button class="spin" id="spin">🎰 1,000円ガチャを回す！</button>
+    <p class="subnote">6種類から1〜6券種をランダム選択。各買い目は100円。<br>人気・オッズ・戦績・騎手は一切考慮しません。</p>
+  </section>
+  <section class="card result" id="result" aria-live="polite">
+    <div class="result-head">
+      <span class="pill">✨ 抽選結果 ✨</span>
+      <h2>あなたの運命の馬券！</h2>
+      <div class="total">合計 1,000円</div>
+    </div>
+    <div id="tickets"></div>
+    <div class="summary"><span>券種数</span><strong id="typeCount"></strong></div>
+    <div class="summary"><span>購入点数</span><strong>10点</strong></div>
+    <div class="summary"><span>購入合計</span><strong>1,000円</strong></div>
+    <div class="actions">
+      <button class="action primary" id="share">📤 結果を共有</button>
+      <button class="action" id="copy">📋 買い目をコピー</button>
+    </div>
+    <button class="spin" id="again" style="margin-top:12px">🔄 もう一度ガチャ！</button>
+  </section>
+  <footer class="footer">このガチャは娯楽用のランダム抽選です。的中や利益を保証するものではありません。<br>実際に購入する場合は、JRAの最新出馬表・発売状況を確認してください。<br>© ARIMA RANDOM BET GACHA</footer>
+</main>
+<script>
+const horses = [
+ ["1","クロワデュノール"],["2","ダノンデサイル"],["3","エコロディノス"],["4","アドマイヤテラ"],
+ ["5","ファミリータイム"],["6","ヴェルテンベルク"],["7","コスモキュランダ"],["8","メイショウタバル"],
+ ["9","スティンガーグラス"],["10","マスカレードボール"],["11","レガレイラ"],["12","ヘデントール"],
+ ["13","ロブチェン"],["14","ジュウリョクピエロ"],["15","バステール"],["16","ゴリアット"]
+];
+const types=["単勝","ワイド","馬連","馬単","3連複","3連単"];
+let latestText="";
+function rand(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function combinations(type){
+ const out=[];
+ if(type==="単勝"){for(let a=1;a<=16;a++)out.push([a]);}
+ if(type==="ワイド"||type==="馬連"||type==="3連複"){
+  for(let a=1;a<=16;a++)for(let b=a+1;b<=16;b++){
+   if(type==="3連複"){for(let c=b+1;c<=16;c++)out.push([a,b,c]);}
+   else out.push([a,b]);
+  }
+ }
+ if(type==="馬単"){for(let a=1;a<=16;a++)for(let b=1;b<=16;b++)if(a!==b)out.push([a,b]);}
+ if(type==="3連単"){for(let a=1;a<=16;a++)for(let b=1;b<=16;b++)for(let c=1;c<=16;c++)if(a!==b&&a!==c&&b!==c)out.push([a,b,c]);}
+ return out;
+}
+function horseLabel(n){return horses[n-1][1];}
+function makeDraw(){
+ const selected=shuffle(types).slice(0,1+rand(6));
+ const units=Array(selected.length).fill(1);
+ for(let i=selected.length;i<10;i++)units[rand(selected.length)]++;
+ const groups=selected.map((type,i)=>({type,items:shuffle(combinations(type)).slice(0,units[i])}));
+ return groups;
+}
+function format(groups){
+ return "🎰 有馬記念 馬券ガチャ\n"+groups.map(g=>g.type+"\n"+g.items.map(c=>c.join("-")+" 100円").join("\n")).join("\n\n")+"\n\n合計：1,000円";
+}
+function draw(){
+ const groups=makeDraw(),root=document.getElementById("tickets");
+ root.innerHTML="";
+ groups.forEach(g=>{
+  const box=document.createElement("div");box.className="ticket-group";
+  const head=document.createElement("div");head.className="group-head";
+  const title=document.createElement("div");title.className="type";title.textContent=g.type;
+  const count=document.createElement("div");count.className="count";count.textContent=`${g.items.length}点 · ${g.items.length*100}円`;
+  head.append(title,count);box.append(head);
+  g.items.forEach(combo=>{
+   const row=document.createElement("div");row.className="ticket";
+   const left=document.createElement("div");
+   const nums=document.createElement("div");nums.className="combo";nums.textContent=combo.join(" - ");
+   const names=document.createElement("div");names.className="horse-names";names.textContent=combo.map(n=>horseLabel(n)).join(" ／ ");
+   left.append(nums,names);
+   const yen=document.createElement("div");yen.className="yen";yen.textContent="100円";
+   row.append(left,yen);box.append(row);
+  });
+  root.append(box);
+ });
+ document.getElementById("typeCount").textContent=groups.length+"種類";
+ latestText=format(groups);
+ document.getElementById("result").classList.add("show");
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("spin").addEventListener("click",draw);
+document.getElementById("again").addEventListener("click",draw);
+document.getElementById("copy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText(latestText);document.getElementById("copy").textContent="✓ コピーしました！";}
+ catch(e){window.prompt("買い目をコピーしてください",latestText);}
+});
+document.getElementById("share").addEventListener("click",async()=>{
+ if(navigator.share){try{await navigator.share({title:"有馬記念 馬券ガチャ",text:latestText,url:location.href});}catch(e){}}
+ else{try{await navigator.clipboard.writeText(latestText+"\n"+location.href);document.getElementById("share").textContent="✓ URLと結果をコピー！";}catch(e){window.prompt("共有用テキスト",latestText+"\n"+location.href);}}
+});
+</script>
+</body>
+</html>
