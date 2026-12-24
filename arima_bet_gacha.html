@@ -36,11 +36,11 @@ button{font:inherit;cursor:pointer;border:0}.spin{width:100%;padding:17px 14px;b
     <div class="rules">
       <div class="rule"><b>🎲 券種もランダム</b>単勝・ワイド・馬連・馬単・3連複・3連単</div>
       <div class="rule"><b>🐴 馬番もランダム</b>全16頭から機械的に抽選</div>
-      <div class="rule"><b>💴 予算ぴったり</b>100円×10点分で構成</div>
+      <div class="rule"><b>💴 予算ぴったり</b>1〜10点をランダム決定</div>
       <div class="rule"><b>🔁 何度でもOK</b>結果はその場で表示・共有</div>
     </div>
     <button class="spin" id="spin">🎰 1,000円ガチャを回す！</button>
-    <p class="subnote">6種類から1〜6券種をランダム選択。各買い目は100円。<br>人気・オッズ・戦績・騎手は一切考慮しません。</p>
+    <p class="subnote">券種・買い目・購入点数（1〜10点）をランダム決定。合計1,000円。<br>人気・オッズ・戦績・騎手は一切考慮しません。</p>
   </section>
   <section class="card result" id="result" aria-live="polite">
     <div class="result-head">
@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer;border:0}.spin{width:100%;padding:17px 14px;b
     </div>
     <div id="tickets"></div>
     <div class="summary"><span>券種数</span><strong id="typeCount"></strong></div>
-    <div class="summary"><span>購入点数</span><strong>10点</strong></div>
+    <div class="summary"><span>購入点数</span><strong>--点</strong></div>
     <div class="summary"><span>購入合計</span><strong>1,000円</strong></div>
     <div class="actions">
       <button class="action primary" id="share">📤 結果を共有</button>
@@ -86,36 +86,49 @@ function combinations(type){
 }
 function horseLabel(n){return horses[n-1][1];}
 function makeDraw(){
+ const pointCount=1+rand(10);
  const selected=shuffle(types).slice(0,1+rand(6));
- const units=Array(selected.length).fill(1);
- for(let i=selected.length;i<10;i++)units[rand(selected.length)]++;
- const groups=selected.map((type,i)=>({type,items:shuffle(combinations(type)).slice(0,units[i])}));
- return groups;
+ const allocations=Array(pointCount).fill(100);
+ for(let i=pointCount;i<10;i++)allocations[rand(pointCount)]+=100;
+ const slots=shuffle(selected.flatMap(type=>[type]));
+ const groups=[];
+ for(let i=0;i<pointCount;i++){
+  const type=slots[i%slots.length];
+  let group=groups.find(g=>g.type===type);
+  if(!group){group={type,items:[]};groups.push(group);}
+  const used=group.items.map(x=>x.combo.join(','));
+  const available=shuffle(combinations(type)).filter(c=>!used.includes(c.join(',')));
+  group.items.push({combo:available[0],stake:allocations[i]});
+ }
+ return {groups,pointCount};
 }
 function format(groups){
- return "🎰 有馬記念 馬券ガチャ\n"+groups.map(g=>g.type+"\n"+g.items.map(c=>c.join("-")+" 100円").join("\n")).join("\n\n")+"\n\n合計：1,000円";
+ return "🎰 有馬記念 馬券ガチャ\n"+groups.map(g=>g.type+"\n"+g.items.map(x=>x.combo.join("-")+" "+x.stake+"円").join("\n")).join("\n\n")+"\n\n合計：1,000円";
 }
 function draw(){
- const groups=makeDraw(),root=document.getElementById("tickets");
+ const drawResult=makeDraw(),groups=drawResult.groups,root=document.getElementById("tickets");
  root.innerHTML="";
  groups.forEach(g=>{
   const box=document.createElement("div");box.className="ticket-group";
   const head=document.createElement("div");head.className="group-head";
   const title=document.createElement("div");title.className="type";title.textContent=g.type;
-  const count=document.createElement("div");count.className="count";count.textContent=`${g.items.length}点 · ${g.items.length*100}円`;
+  const count=document.createElement("div");count.className="count";count.textContent=`${g.items.length}点 · ${g.items.reduce((sum,x)=>sum+x.stake,0).toLocaleString()}円`;
   head.append(title,count);box.append(head);
-  g.items.forEach(combo=>{
+  g.items.forEach(entry=>{
+   const combo=entry.combo;
    const row=document.createElement("div");row.className="ticket";
    const left=document.createElement("div");
    const nums=document.createElement("div");nums.className="combo";nums.textContent=combo.join(" - ");
    const names=document.createElement("div");names.className="horse-names";names.textContent=combo.map(n=>horseLabel(n)).join(" ／ ");
    left.append(nums,names);
-   const yen=document.createElement("div");yen.className="yen";yen.textContent="100円";
+   const yen=document.createElement("div");yen.className="yen";yen.textContent=entry.stake.toLocaleString()+"円";
    row.append(left,yen);box.append(row);
   });
   root.append(box);
  });
  document.getElementById("typeCount").textContent=groups.length+"種類";
+ const summaries=document.querySelectorAll('.summary');
+ summaries[1].querySelector('strong').textContent=drawResult.pointCount+"点";
  latestText=format(groups);
  document.getElementById("result").classList.add("show");
  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
